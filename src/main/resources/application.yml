@@ -1,0 +1,9 @@
+ai:
+  base-url: ${AI_BASE_URL}
+  model: ${AI_MODEL}
+  api-key: ${AI_API_KEY}
+  timeout: ${AI_TIMEOUT:30s}
+
+spring:
+  codec:
+    max-in-memory-size: 4MB

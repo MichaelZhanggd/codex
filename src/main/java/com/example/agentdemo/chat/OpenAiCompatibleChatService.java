@@ -44,7 +44,7 @@ public class OpenAiCompatibleChatService {
                         .then(Mono.just(new UpstreamServiceException(response.statusCode().value()))))
                 .bodyToFlux(new ParameterizedTypeReference<ServerSentEvent<String>>() {
                 })
-                .map(ServerSentEvent::data)
+                .mapNotNull(ServerSentEvent::data)
                 .mapNotNull(data -> parser.extractContent(data).orElse(null))
                 .map(ChatEvent::delta)
                 .timeout(properties.timeout())

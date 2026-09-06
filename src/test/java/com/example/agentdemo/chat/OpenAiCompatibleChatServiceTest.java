@@ -57,6 +57,19 @@ class OpenAiCompatibleChatServiceTest {
     }
 
     @Test
+    void skipsEventsWithoutData() {
+        server.enqueue(new MockResponse()
+                .setHeader("Content-Type", "text/event-stream")
+                .setBody("event: ping\n\n"
+                        + "data: {\"choices\":[{\"delta\":{\"content\":\"A\"}}]}\n\n"
+                        + "data: [DONE]\n\n"));
+
+        StepVerifier.create(service(Duration.ofSeconds(2)).stream("hello"))
+                .expectNext(ChatEvent.delta("A"), ChatEvent.done())
+                .verifyComplete();
+    }
+
+    @Test
     void hidesUpstreamErrorBody() {
         server.enqueue(new MockResponse().setResponseCode(500).setBody("sensitive upstream body"));
 
